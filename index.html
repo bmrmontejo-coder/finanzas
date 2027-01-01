@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanzas Personales Pro - COP</title>
+    <!-- Configuración PWA para instalar como App en Android -->
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Finanzas Pro">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='67' font-size='56' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3E%24%3C/text%3E%3C/svg%3E">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-active {
+            color: #2563eb;
+            border-bottom: 2.5px solid #2563eb;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO SUPERIOR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-0">
+            <!-- Fila 1: Logo, Título, Selector Mes/Año y Botón Rápido -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3.5">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Finanzas Personales Pro</h1>
+                            <p class="text-xs font-medium text-slate-500">Control Mensual &bull; Pesos Colombianos (COP)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles: Selector de Mes/Año + Botón Destacado Agregar -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                        <select id="select-month" aria-label="Seleccionar mes" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 px-2 py-1.5 rounded-lg focus:outline-none cursor-pointer">
+                            <option value="0">Enero</option>
+                            <option value="1">Febrero</option>
+                            <option value="2">Marzo</option>
+                            <option value="3">Abril</option>
+                            <option value="4">Mayo</option>
+                            <option value="5">Junio</option>
+                            <option value="6">Julio</option>
+                            <option value="7">Agosto</option>
+                            <option value="8">Septiembre</option>
+                            <option value="9">Octubre</option>
+                            <option value="10">Noviembre</option>
+                            <option value="11" selected>Diciembre</option>
+                        </select>
+                        <select id="select-year" aria-label="Seleccionar año" class="bg-white text-xs sm:text-sm font-bold text-slate-800 px-2.5 py-1.5 rounded-lg shadow-sm border border-slate-200 focus:outline-none cursor-pointer">
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-quick-add" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md shadow-blue-500/20 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span>+ Agregar Ingreso / Gasto</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Fila 2: Navegación por pestañas -->
+            <nav class="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar border-t border-slate-100 pt-2">
+                <button type="button" data-tab="resumen" class="tab-btn tab-active pb-3 text-xs sm:text-sm whitespace-nowrap transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    Resumen / Movimientos
+                </button>
+                <button type="button" data-tab="bolsillos" class="tab-btn pb-3 text-xs sm:text-sm text-slate-500 hover:text-slate-800 whitespace-nowrap transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                    Mis Bolsillos y Tarjetas
+                </button>
+                <button type="button" data-tab="prestamos" class="tab-btn pb-3 text-xs sm:text-sm text-slate-500 hover:text-slate-800 whitespace-nowrap transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Préstamos y Obligaciones
+                </button>
+                <button type="button" data-tab="categorias" class="tab-btn pb-3 text-xs sm:text-sm text-slate-500 hover:text-slate-800 whitespace-nowrap transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                    Categorías y Exportar
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ======================================================= -->
+        <!-- PESTAÑA 1: RESUMEN / MOVIMIENTOS                        -->
+        <!-- ======================================================= -->
+        <section id="tab-resumen" class="tab-section space-y-6">
+            <!-- KPIs Principales del Mes -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ingresos</span>
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                        </span>
+                    </div>
+                    <p id="kpi-ingresos" class="text-xl font-extrabold text-emerald-600">$ 0</p>
+                    <p id="kpi-period-1" class="text-[11px] text-slate-400 mt-1">Diciembre 2026</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gastos</span>
+                        <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        </span>
+                    </div>
+                    <p id="kpi-gastos" class="text-xl font-extrabold text-rose-600">$ 0</p>
+                    <p id="kpi-period-2" class="text-[11px] text-slate-400 mt-1">Diciembre 2026</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Balance Mes</span>
+                        <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                        </span>
+                    </div>
+                    <p id="kpi-balance" class="text-xl font-extrabold text-slate-900">$ 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Ingresos − Gastos</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-md">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Liquidez Real</span>
+                        <span class="w-7 h-7 rounded-lg bg-white/10 text-emerald-400 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        </span>
+                    </div>
+                    <p id="kpi-liquidez" class="text-xl font-extrabold text-white">$ 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Bancos + Bill. + Efec.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Deuda Tarjetas</span>
+                        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                        </span>
+                    </div>
+                    <p id="kpi-deuda-tc" class="text-xl font-extrabold text-amber-600">$ 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Cupo usado en TC</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm bg-rose-50/30">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Préstamos</span>
+                        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </span>
+                    </div>
+                    <p id="kpi-deuda-prestamos" class="text-xl font-extrabold text-rose-600">$ 0</p>
+                    <p class="text-[11px] text-rose-500 mt-1">Saldo pendiente</p>
+                </div>
+            </div>
+
+            <!-- Formulario Siempre Visible + Tabla de Movimientos -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Formulario de Registro / Edición de Movimiento -->
+                <div id="tx-form-card" class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 id="tx-form-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                            Adicionar Ingreso o Gasto
+                        </h2>
+                        <button type="button" id="tx-cancel-edit" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Cancelar</button>
+                    </div>
+
+                    <form id="tx-form" class="space-y-3.5">
+                        <input type="hidden" id="tx-edit-id" value="">
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="tx-type" class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+                                <select id="tx-type" required class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                                    <option value="gasto">Gasto (−)</option>
+                                    <option value="ingreso">Ingreso (+)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="tx-date" class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                                <input type="date" id="tx-date" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="tx-amount" class="block text-xs font-semibold text-slate-600 mb-1">Monto (COP $)</label>
+                            <input type="number" id="tx-amount" min="1" step="1" required placeholder="Ej. 150000" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                        </div>
+
+                        <div>
+                            <label for="tx-desc" class="block text-xs font-semibold text-slate-600 mb-1">Descripción / Concepto</label>
+                            <input type="text" id="tx-desc" required placeholder="Ej. Mercado, Salario, Transporte..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                        </div>
+
+                        <div>
+                            <label for="tx-account" class="block text-xs font-semibold text-slate-600 mb-1">Categoría / Cuenta</label>
+                            <select id="tx-account" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                                <!-- Dinámico -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="tx-wallet" class="block text-xs font-semibold text-slate-600 mb-1">Bolsillo / Medio de pago</label>
+                            <select id="tx-wallet" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                                <!-- Dinámico -->
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1">Actualiza automáticamente el saldo o el cupo usado.</p>
+                        </div>
+
+                        <button type="submit" id="tx-submit-btn" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span id="tx-submit-label">Guardar Movimiento</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tabla de Movimientos del Mes -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Movimientos del Mes</h2>
+                            <p id="tx-count-label" class="text-xs text-slate-500">0 registros encontrados</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="filter-search" placeholder="Buscar concepto..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            <select id="filter-type" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none cursor-pointer">
+                                <option value="all">Todos</option>
+                                <option value="ingreso">Ingresos</option>
+                                <option value="gasto">Gastos</option>
+                            </select>
+                            <select id="filter-wallet" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none cursor-pointer">
+                                <option value="all">Todos los bolsillos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                                    <th class="px-4 py-3">Fecha</th>
+                                    <th class="px-4 py-3">Tipo</th>
+                                    <th class="px-4 py-3">Descripción</th>
+                                    <th class="px-4 py-3">Categoría</th>
+                                    <th class="px-4 py-3">Bolsillo / Medio</th>
+                                    <th class="px-4 py-3 text-right">Monto</th>
+                                    <th class="px-4 py-3 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tx-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Dinámico -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos Interactivos con Chart.js -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h2 class="text-sm font-bold text-slate-800 mb-4">Ingresos vs. Gastos del Mes</h2>
+                    <div class="relative h-64 w-full">
+                        <canvas id="chart-bar-mes"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h2 class="text-sm font-bold text-slate-800 mb-4">Distribución de Gastos por Categoría</h2>
+                    <div class="relative h-64 w-full flex items-center justify-center">
+                        <canvas id="chart-doughnut-gastos"></canvas>
+                        <p id="chart-doughnut-empty" class="hidden absolute text-xs text-slate-400 font-medium">Sin gastos registrados en este mes</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PESTAÑA 2: MIS BOLSILLOS Y TARJETAS                     -->
+        <!-- ======================================================= -->
+        <section id="tab-bolsillos" class="tab-section hidden space-y-6">
+            <!-- Tarjetas Resumen del Módulo -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Liquidez Real</span>
+                    <p id="wallet-kpi-liquidez" class="text-2xl font-extrabold text-emerald-600 mt-1">$ 0</p>
+                    <p class="text-xs text-slate-400 mt-1">Bancos + Billeteras + Efectivo</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Deuda en Tarjetas</span>
+                    <p id="wallet-kpi-deuda" class="text-2xl font-extrabold text-rose-600 mt-1">$ 0</p>
+                    <p id="wallet-kpi-cupo-disp" class="text-xs text-slate-400 mt-1">Cupo disponible: $ 0</p>
+                </div>
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Patrimonio Líquido</span>
+                    <p id="wallet-kpi-patrimonio" class="text-2xl font-extrabold mt-1">$ 0</p>
+                    <p class="text-xs text-slate-400 mt-1">Liquidez Real − Deuda en Tarjetas</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Formulario Bolsillo / Tarjeta -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 id="wallet-form-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                            Adicionar Bolsillo / Tarjeta
+                        </h2>
+                        <button type="button" id="wallet-cancel-edit" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Cancelar</button>
+                    </div>
+
+                    <form id="wallet-form" class="space-y-3.5">
+                        <input type="hidden" id="wallet-edit-id" value="">
+
+                        <div>
+                            <label for="wallet-type" class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+                            <select id="wallet-type" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                <option value="banco">Banco</option>
+                                <option value="billetera">Billetera Electrónica (Nequi, Daviplata...)</option>
+                                <option value="efectivo">Efectivo en Billetera</option>
+                                <option value="credito">Tarjeta de Crédito</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="wallet-name" class="block text-xs font-semibold text-slate-600 mb-1">Nombre</label>
+                            <input type="text" id="wallet-name" required placeholder="Ej. Bancolombia, Nequi, Visa..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                        </div>
+
+                        <div id="wallet-liquid-fields">
+                            <label for="wallet-initial-balance" class="block text-xs font-semibold text-slate-600 mb-1">Saldo inicial (COP $)</label>
+                            <input type="number" id="wallet-initial-balance" step="1" value="0" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                        </div>
+
+                        <div id="wallet-credit-fields" class="hidden space-y-3">
+                            <div>
+                                <label for="wallet-limit" class="block text-xs font-semibold text-slate-600 mb-1">Cupo Total (COP $)</label>
+                                <input type="number" id="wallet-limit" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label for="wallet-initial-debt" class="block text-xs font-semibold text-slate-600 mb-1">Cupo usado / Deuda inicial (COP $)</label>
+                                <input type="number" id="wallet-initial-debt" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-md shadow-indigo-500/20 transition">
+                            Guardar Bolsillo / Tarjeta
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Listas de Bolsillos y Tarjetas -->
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center justify-between">
+                            <span>Bancos, Billeteras Electrónicas y Efectivo</span>
+                            <span id="badge-liquid-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">0</span>
+                        </h3>
+                        <div id="liquid-wallets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Dinámico -->
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center justify-between">
+                            <span>Tarjetas de Crédito</span>
+                            <span id="badge-credit-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">0</span>
+                        </h3>
+                        <div id="credit-wallets-list" class="space-y-3">
+                            <!-- Dinámico -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PESTAÑA 3: PRÉSTAMOS Y OBLIGACIONES FINANCIERAS         -->
+        <!-- ======================================================= -->
+        <section id="tab-prestamos" class="tab-section hidden space-y-6">
+            <!-- Tarjetas Resumen de Deudas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo Total Pendiente</span>
+                    <p id="loan-kpi-saldo" class="text-2xl font-extrabold text-rose-600 mt-1">$ 0</p>
+                    <p class="text-xs text-slate-400 mt-1">Capital por pagar en préstamos</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cuotas Mensuales</span>
+                    <p id="loan-kpi-cuotas" class="text-2xl font-extrabold text-amber-600 mt-1">$ 0</p>
+                    <p class="text-xs text-slate-400 mt-1">Programadas en obligaciones activas</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Abonado Histórico</span>
+                    <p id="loan-kpi-abonado" class="text-2xl font-extrabold text-emerald-600 mt-1">$ 0</p>
+                    <p class="text-xs text-slate-400 mt-1">Monto original − Saldo pendiente</p>
+                </div>
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Obligaciones Activas</span>
+                    <p id="loan-kpi-activas" class="text-2xl font-extrabold mt-1">0</p>
+                    <p id="loan-kpi-total-count" class="text-xs text-slate-400 mt-1">De 0 registradas</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Formulario Agregar / Editar Préstamo -->
+                <div id="loan-form-card" class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 id="loan-form-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                            + Agregar Préstamo / Obligación
+                        </h2>
+                        <button type="button" id="loan-cancel-edit" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Cancelar</button>
+                    </div>
+
+                    <form id="loan-form" class="space-y-3">
+                        <input type="hidden" id="loan-edit-id" value="">
+
+                        <div>
+                            <label for="loan-name" class="block text-xs font-semibold text-slate-600 mb-1">Nombre / Concepto</label>
+                            <input type="text" id="loan-name" required placeholder="Ej. Crédito Libre Inversión, Vehículo..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="loan-entity" class="block text-xs font-semibold text-slate-600 mb-1">Entidad / Acreedor</label>
+                                <input type="text" id="loan-entity" required placeholder="Ej. Bancolombia" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                            </div>
+                            <div>
+                                <label for="loan-type" class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+                                <select id="loan-type" required class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                                    <option value="Bancario">Bancario</option>
+                                    <option value="Hipotecario">Hipotecario</option>
+                                    <option value="Vehículo">Vehículo</option>
+                                    <option value="Personal">Personal</option>
+                                    <option value="Cooperativa">Cooperativa</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="loan-original" class="block text-xs font-semibold text-slate-600 mb-1">Monto Original ($)</label>
+                                <input type="number" id="loan-original" min="1" step="1" required placeholder="Ej. 15000000" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                            </div>
+                            <div>
+                                <label for="loan-balance" class="block text-xs font-semibold text-slate-600 mb-1">Saldo Pendiente ($)</label>
+                                <input type="number" id="loan-balance" min="0" step="1" required placeholder="Ej. 9500000" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="loan-rate" class="block text-xs font-semibold text-slate-600 mb-1">Tasa Interés (opc.)</label>
+                                <input type="text" id="loan-rate" placeholder="Ej. 18.5% E.A." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                            </div>
+                            <div>
+                                <label for="loan-monthly" class="block text-xs font-semibold text-slate-600 mb-1">Cuota Mensual ($)</label>
+                                <input type="number" id="loan-monthly" min="0" step="1" required placeholder="Ej. 450000" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="loan-term" class="block text-[11px] font-semibold text-slate-600 mb-1">Plazo (meses)</label>
+                                <input type="number" id="loan-term" min="1" step="1" value="36" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="loan-paid-installments" class="block text-[11px] font-semibold text-slate-600 mb-1">Cuotas pag.</label>
+                                <input type="number" id="loan-paid-installments" min="0" step="1" value="0" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="loan-due-day" class="block text-[11px] font-semibold text-slate-600 mb-1">Día de pago</label>
+                                <input type="number" id="loan-due-day" min="1" max="31" step="1" value="15" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="loan-status" class="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+                            <select id="loan-status" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                                <option value="Activo">Activo</option>
+                                <option value="Pagado">Pagado</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" id="loan-submit-btn" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl shadow-md shadow-rose-500/20 transition">
+                            Guardar Préstamo / Obligación
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Lista de Préstamos y Obligaciones -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <h3 class="text-sm font-bold text-slate-900">Mis Préstamos y Obligaciones</h3>
+                            <select id="filter-loan-status" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none cursor-pointer">
+                                <option value="all">Todos</option>
+                                <option value="Activo">Solo Activos</option>
+                                <option value="Pagado">Solo Pagados</option>
+                            </select>
+                        </div>
+                        <div id="loans-list" class="space-y-4">
+                            <!-- Dinámico -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PESTAÑA 4: CATEGORÍAS Y EXPORTAR                        -->
+        <!-- ======================================================= -->
+        <section id="tab-categorias" class="tab-section hidden space-y-6">
+            <!-- Panel de Exportación a Google Sheets y Respaldo -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <h2 class="text-base font-bold text-slate-900 mb-1">Exportar a Google Sheets y Respaldo</h2>
+                <p class="text-xs text-slate-500 mb-4">Descarga tus movimientos y préstamos en formato CSV (UTF-8 con BOM compatible con Google Sheets y Excel), cópialos como TSV para pegar directo o guarda un respaldo JSON para mover tus datos entre PC y celular.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+                    <button id="btn-csv-month" type="button" class="flex items-center justify-center gap-2 px-3 py-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>CSV Mensual</span>
+                    </button>
+                    <button id="btn-csv-year" type="button" class="flex items-center justify-center gap-2 px-3 py-3 text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>CSV Anual</span>
+                    </button>
+                    <button id="btn-csv-loans" type="button" class="flex items-center justify-center gap-2 px-3 py-3 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>CSV Préstamos</span>
+                    </button>
+                    <button id="btn-copy-tsv" type="button" class="flex items-center justify-center gap-2 px-3 py-3 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Copiar TSV</span>
+                    </button>
+                    <button id="btn-export-json" type="button" class="flex items-center justify-center gap-2 px-3 py-3 text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white rounded-xl shadow-sm transition">
+                        <span>Exportar JSON</span>
+                    </button>
+                    <label for="input-import-json" class="flex items-center justify-center gap-2 px-3 py-3 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>Importar JSON</span>
+                        <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Gestión de Categorías -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        Categorías de Ingreso
+                    </h2>
+                    <form id="form-add-ingreso" class="flex gap-2 mb-4">
+                        <input type="text" id="input-add-ingreso" required placeholder="Ej. Salario, Honorarios, Docencia..." class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition">Agregar</button>
+                    </form>
+                    <ul id="list-cat-ingreso" class="space-y-2">
+                        <!-- Dinámico -->
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        Categorías de Gasto
+                    </h2>
+                    <form id="form-add-gasto" class="flex gap-2 mb-4">
+                        <input type="text" id="input-add-gasto" required placeholder="Ej. Alimentación, Vivienda, Transporte..." class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+                        <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl transition">Agregar</button>
+                    </form>
+                    <ul id="list-cat-gasto" class="space-y-2">
+                        <!-- Dinámico -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Finanzas Personales Pro &bull; Datos guardados localmente en tu navegador (localStorage).</span>
+            <button type="button" id="btn-reset-demo" class="text-slate-400 hover:text-rose-600 underline transition">Restaurar datos de ejemplo</button>
+        </div>
+    </footer>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+            <h3 id="confirm-title" class="text-base font-bold text-slate-900 mb-2">Confirmar eliminación</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-5">¿Deseas eliminar este registro?</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" id="confirm-cancel" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+                <button type="button" id="confirm-ok" class="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA REGISTRAR ABONO / PAGO DE PRÉSTAMO -->
+    <div id="loan-pay-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-900">Registrar Abono / Pago</h3>
+                <button type="button" id="loan-pay-close" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+            </div>
+            <p id="loan-pay-subtitle" class="text-xs text-slate-500 mb-4"></p>
+            <form id="loan-pay-form" class="space-y-3.5">
+                <input type="hidden" id="loan-pay-id" value="">
+                <div>
+                    <label for="loan-pay-amount" class="block text-xs font-semibold text-slate-600 mb-1">Monto del abono (COP $)</label>
+                    <input type="number" id="loan-pay-amount" min="1" step="1" required class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="loan-pay-date" class="block text-xs font-semibold text-slate-600 mb-1">Fecha del pago</label>
+                    <input type="date" id="loan-pay-date" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="loan-pay-wallet" class="block text-xs font-semibold text-slate-600 mb-1">Pagar desde (bolsillo / tarjeta)</label>
+                    <select id="loan-pay-wallet" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></select>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                    <input type="checkbox" id="loan-pay-create-tx" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                    <span>Registrar también como gasto en Movimientos del Mes</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="loan-pay-cancel" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Registrar Abono</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Registro de script principal convertido a módulo ES para Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        (function () {
+            'use strict';
+
+            // Configuración de tu proyecto Firebase: finanzas-pro-9cd3b
+            const firebaseConfig = {
+                apiKey: "AIzaSyA_nNdvlOjzpobefLzyqotbMnpi5cUYEjQ",
+                authDomain: "finanzas-pro-9cd3b.firebaseapp.com",
+                projectId: "finanzas-pro-9cd3b",
+                storageBucket: "finanzas-pro-9cd3b.firebasestorage.app",
+                messagingSenderId: "1044011721934",
+                appId: "1:1044011721934:web:39cc1dfffccf3dbb451c9f",
+                measurementId: "G-SBRXZ25VFP"
+            };
+
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const STATE_DOC_REF = doc(db, 'finanzas_pro', 'estado_principal');
+            let isApplyingRemoteUpdate = false;
+
+            const STORAGE_KEY = 'finanzas_pro_cop_v4';
+            const LOAN_EXPENSE_CATEGORY = 'Pago de Préstamos / Deudas';
+            const MONTH_NAMES = [
+                'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+            ];
+
+            // Datos de ejemplo iniciales (Diciembre 2026)
+            function getDefaultState() {
+                return {
+                    categories: {
+                        ingreso: ['Salario', 'Honorarios', 'Docencia', 'Ventas'],
+                        gasto: ['Alimentación', 'Transporte', 'Servicios', 'Vivienda', 'Entretenimiento', LOAN_EXPENSE_CATEGORY]
+                    },
+                    wallets: [
+                        { id: 'w-banco', type: 'banco', name: 'Bancolombia Ahorros', initialBalance: 2500000, limit: 0, initialDebt: 0 },
+                        { id: 'w-nequi', type: 'billetera', name: 'Nequi', initialBalance: 450000, limit: 0, initialDebt: 0 },
+                        { id: 'w-efectivo', type: 'efectivo', name: 'Efectivo Billetera', initialBalance: 200000, limit: 0, initialDebt: 0 },
+                        { id: 'w-tc', type: 'credito', name: 'Tarjeta Visa Clásica', initialBalance: 0, limit: 5000000, initialDebt: 600000 }
+                    ],
+                    loans: [
+                        {
+                            id: 'l-1',
+                            name: 'Crédito Libre Inversión',
+                            entity: 'Bancolombia',
+                            type: 'Bancario',
+                            originalAmount: 15000000,
+                            balance: 9600000,
+                            rate: '19.5% E.A.',
+                            monthlyPayment: 580000,
+                            termMonths: 36,
+                            paidInstallments: 12,
+                            dueDay: 15,
+                            status: 'Activo'
+                        },
+                        {
+                            id: 'l-2',
+                            name: 'Crédito de Vehículo',
+                            entity: 'Finanzauto',
+                            type: 'Vehículo',
+                            originalAmount: 35000000,
+                            balance: 21000000,
+                            rate: '1.3% M.V.',
+                            monthlyPayment: 950000,
+                            termMonths: 48,
+                            paidInstallments: 18,
+                            dueDay: 5,
+                            status: 'Activo'
+                        }
+                    ],
+                    transactions: [
+                        { id: 't-1', date: '2026-12-01', type: 'ingreso', amount: 3500000, desc: 'Salario Diciembre', category: 'Salario', walletId: 'w-banco' },
+                        { id: 't-2', date: '2026-12-05', type: 'ingreso', amount: 800000, desc: 'Taller de Docencia', category: 'Docencia', walletId: 'w-nequi' },
+                        { id: 't-3', date: '2026-12-08', type: 'gasto', amount: 1100000, desc: 'Arriendo Apartamento', category: 'Vivienda', walletId: 'w-banco' },
+                        { id: 't-4', date: '2026-12-12', type: 'gasto', amount: 420000, desc: 'Mercado del Mes', category: 'Alimentación', walletId: 'w-tc' },
+                        { id: 't-5', date: '2026-12-15', type: 'gasto', amount: 240000, desc: 'Energía, Agua e Internet', category: 'Servicios', walletId: 'w-nequi' },
+                        { id: 't-6', date: '2026-12-20', type: 'gasto', amount: 85000, desc: 'Transporte Urbano', category: 'Transporte', walletId: 'w-efectivo' }
+                    ]
+                };
+            }
+
+            let state = loadState();
+            let currentMonth = 11; // Diciembre (0-indexado)
+            let currentYear = 2026;
+            let barChart = null;
+            let doughnutChart = null;
+            let confirmCallback = null;
+            let toastTimer = null;
+
+            function uid(prefix) {
+                return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+            }
+
+            function formatCOP(amount) {
+                const n = Number(amount) || 0;
+                return '$ ' + Math.round(n).toLocaleString('es-CO');
+            }
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function showToast(message) {
+                const toast = document.getElementById('toast');
+                if (!toast) return;
+                toast.textContent = message;
+                toast.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3200);
+            }
+
+            function openConfirm(title, message, onConfirm) {
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                confirmCallback = onConfirm;
+                document.getElementById('confirm-modal').classList.remove('hidden');
+            }
+
+            function closeConfirm() {
+                document.getElementById('confirm-modal').classList.add('hidden');
+                confirmCallback = null;
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('finanzas_pro_cop_v3');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.categories && parsed.wallets && parsed.transactions) {
+                            if (!Array.isArray(parsed.loans)) {
+                                parsed.loans = getDefaultState().loans;
+                            }
+                            if (!parsed.categories.gasto.includes(LOAN_EXPENSE_CATEGORY)) {
+                                parsed.categories.gasto.push(LOAN_EXPENSE_CATEGORY);
+                            }
+                            return parsed;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error leyendo localStorage:', e);
+                }
+                const def = getDefaultState();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+                return def;
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    showToast('No se pudo guardar en localStorage.', 'error');
+                }
+                // Sincronizar con Firebase Firestore en la nube
+                if (!isApplyingRemoteUpdate) {
+                    setDoc(STATE_DOC_REF, state).catch((err) => {
+                        console.error('Error sincronizando con Firebase:', err);
+                        showToast('Sin conexión a la nube: guardado localmente.');
+                    });
+                }
+            }
+
+            // Escuchar cambios en tiempo real desde cualquier dispositivo (Celular / PC)
+            function startRealtimeSync() {
+                onSnapshot(STATE_DOC_REF, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const remote = snapshot.data();
+                        if (remote && remote.categories && remote.wallets && remote.transactions) {
+                            if (!Array.isArray(remote.loans)) remote.loans = [];
+                            if (!remote.categories.gasto.includes(LOAN_EXPENSE_CATEGORY)) {
+                                remote.categories.gasto.push(LOAN_EXPENSE_CATEGORY);
+                            }
+                            isApplyingRemoteUpdate = true;
+                            state = remote;
+                            try {
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                            } catch (e) {}
+                            renderAll();
+                            isApplyingRemoteUpdate = false;
+                        }
+                    } else {
+                        // Primera vez: subir los datos actuales a la nube
+                        setDoc(STATE_DOC_REF, state).catch((err) => {
+                            console.error('Error creando documento inicial en Firebase:', err);
+                        });
+                    }
+                }, (err) => {
+                    console.error('Error en tiempo real de Firestore:', err);
+                });
+            }
+
+            // Calcula el saldo real o deuda actual de un bolsillo/tarjeta
+            // según su valor inicial + todos los movimientos registrados.
+            function getWalletMetrics(wallet) {
+                let net = 0;
+                for (const t of state.transactions) {
+                    if (t.walletId === wallet.id) {
+                        const amt = Number(t.amount) || 0;
+                        if (wallet.type === 'credito') {
+                            // En tarjeta de crédito: un gasto aumenta la deuda; un ingreso/abono la reduce.
+                            net += (t.type === 'gasto' ? amt : -amt);
+                        } else {
+                            // En banco/billetera/efectivo: ingreso suma; gasto resta.
+                            net += (t.type === 'ingreso' ? amt : -amt);
+                        }
+                    }
+                }
+                if (wallet.type === 'credito') {
+                    const limit = Number(wallet.limit) || 0;
+                    const debt = Math.max(0, (Number(wallet.initialDebt) || 0) + net);
+                    const available = Math.max(0, limit - debt);
+                    const usedPct = limit > 0 ? Math.min(100, Math.round((debt / limit) * 100)) : 0;
+                    return { limit, debt, available, usedPct };
+                } else {
+                    const balance = (Number(wallet.initialBalance) || 0) + net;
+                    return { balance };
+                }
+            }
+
+            function getMonthTransactions() {
+                return state.transactions
+                    .filter(t => {
+                        const parts = (t.date || '').split('-');
+                        if (parts.length !== 3) return false;
+                        return parseInt(parts[0], 10) === currentYear && (parseInt(parts[1], 10) - 1) === currentMonth;
+                    })
+                    .sort((a, b) => b.date.localeCompare(a.date));
+            }
+
+            function getWalletName(walletId) {
+                const w = state.wallets.find(item => item.id === walletId);
+                return w ? w.name : 'Sin bolsillo';
+            }
+
+            // Navegación por pestañas
+            function switchTab(tabName) {
+                document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+                document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-500');
+                    if (btn.dataset.tab === tabName) {
+                        btn.classList.add('tab-active');
+                        btn.classList.remove('text-slate-500');
+                    }
+                });
+            }
+
+            // Renderizar selectores del formulario de movimientos
+            function renderTxFormSelects() {
+                const typeSel = document.getElementById('tx-type').value;
+                const catSel = document.getElementById('tx-account');
+                const prevCat = catSel.value;
+                const cats = state.categories[typeSel] || [];
+                catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+                if (cats.includes(prevCat)) catSel.value = prevCat;
+
+                const walletSel = document.getElementById('tx-wallet');
+                const filterWalletSel = document.getElementById('filter-wallet');
+                const prevW = walletSel.value;
+                const prevFW = filterWalletSel.value;
+
+                walletSel.innerHTML = state.wallets.map(w => {
+                    const tag = w.type === 'credito' ? ' [TC]' : '';
+                    return `<option value="${w.id}">${escapeHtml(w.name)}${tag}</option>`;
+                }).join('');
+                if (state.wallets.some(w => w.id === prevW)) walletSel.value = prevW;
+
+                filterWalletSel.innerHTML = '<option value="all">Todos los bolsillos</option>' +
+                    state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('');
+                if (prevFW === 'all' || state.wallets.some(w => w.id === prevFW)) filterWalletSel.value = prevFW;
+            }
+
+            // Renderizar KPIs y Gráficos
+            function renderDashboard() {
+                const monthTx = getMonthTransactions();
+                let totalIng = 0, totalGas = 0;
+                const gasByCat = {};
+
+                for (const t of monthTx) {
+                    const amt = Number(t.amount) || 0;
+                    if (t.type === 'ingreso') {
+                        totalIng += amt;
+                    } else {
+                        totalGas += amt;
+                        gasByCat[t.category] = (gasByCat[t.category] || 0) + amt;
+                    }
+                }
+
+                let liquidez = 0, deudaTC = 0, cupoDispTotal = 0;
+                for (const w of state.wallets) {
+                    const m = getWalletMetrics(w);
+                    if (w.type === 'credito') {
+                        deudaTC += m.debt;
+                        cupoDispTotal += m.available;
+                    } else {
+                        liquidez += m.balance;
+                    }
+                }
+
+                let deudaPrestamos = 0, cuotasMensuales = 0, totalAbonado = 0, activasCount = 0;
+                for (const l of state.loans) {
+                    const orig = Number(l.originalAmount) || 0;
+                    const bal = Math.max(0, Number(l.balance) || 0);
+                    deudaPrestamos += bal;
+                    totalAbonado += Math.max(0, orig - bal);
+                    if (l.status === 'Activo' && bal > 0) {
+                        cuotasMensuales += Number(l.monthlyPayment) || 0;
+                        activasCount++;
+                    }
+                }
+
+                const periodText = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+                document.getElementById('kpi-ingresos').textContent = formatCOP(totalIng);
+                document.getElementById('kpi-gastos').textContent = formatCOP(totalGas);
+                document.getElementById('kpi-balance').textContent = formatCOP(totalIng - totalGas);
+                document.getElementById('kpi-liquidez').textContent = formatCOP(liquidez);
+                document.getElementById('kpi-deuda-tc').textContent = formatCOP(deudaTC);
+                document.getElementById('kpi-deuda-prestamos').textContent = formatCOP(deudaPrestamos);
+                document.getElementById('kpi-period-1').textContent = periodText;
+                document.getElementById('kpi-period-2').textContent = periodText;
+
+                document.getElementById('wallet-kpi-liquidez').textContent = formatCOP(liquidez);
+                document.getElementById('wallet-kpi-deuda').textContent = formatCOP(deudaTC);
+                document.getElementById('wallet-kpi-cupo-disp').textContent = `Cupo disponible: ${formatCOP(cupoDispTotal)}`;
+                document.getElementById('wallet-kpi-patrimonio').textContent = formatCOP(liquidez - deudaTC);
+
+                document.getElementById('loan-kpi-saldo').textContent = formatCOP(deudaPrestamos);
+                document.getElementById('loan-kpi-cuotas').textContent = formatCOP(cuotasMensuales);
+                document.getElementById('loan-kpi-abonado').textContent = formatCOP(totalAbonado);
+                document.getElementById('loan-kpi-activas').textContent = activasCount;
+                document.getElementById('loan-kpi-total-count').textContent = `De ${state.loans.length} registrada${state.loans.length === 1 ? '' : 's'}`;
+
+                // Gráfico de Barras: Ingresos vs Gastos
+                const barCanvas = document.getElementById('chart-bar-mes');
+                if (barChart) barChart.destroy();
+                barChart = new Chart(barCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Ingresos', 'Gastos'],
+                        datasets: [{
+                            data: [totalIng, totalGas],
+                            backgroundColor: ['#10b981', '#f43f5e'],
+                            borderRadius: 10,
+                            maxBarThickness: 72
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: { label: ctx => formatCOP(ctx.parsed.y) }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { callback: v => '$ ' + (v / 1000).toLocaleString('es-CO') + 'k' }
+                            }
+                        }
+                    }
+                });
+
+                // Gráfico de Dona: Gastos por Categoría
+                const dLabels = Object.keys(gasByCat);
+                const dValues = Object.values(gasByCat);
+                const emptyMsg = document.getElementById('chart-doughnut-empty');
+                const dCanvas = document.getElementById('chart-doughnut-gastos');
+                if (doughnutChart) doughnutChart.destroy();
+
+                if (dLabels.length === 0) {
+                    dCanvas.classList.add('hidden');
+                    emptyMsg.classList.remove('hidden');
+                } else {
+                    dCanvas.classList.remove('hidden');
+                    emptyMsg.classList.add('hidden');
+                    doughnutChart = new Chart(dCanvas.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: dLabels,
+                            datasets: [{
+                                data: dValues,
+                                backgroundColor: ['#f43f5e', '#3b82f6', '#f59e0b', '#8b5cf6', '#10b981', '#06b6d4', '#ec4899', '#64748b'],
+                                borderWidth: 2,
+                                borderColor: '#ffffff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                                tooltip: {
+                                    callbacks: { label: ctx => `${ctx.label}: ${formatCOP(ctx.parsed)}` }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Renderizar tabla de movimientos
+            function renderTransactionsTable() {
+                const search = document.getElementById('filter-search').value.trim().toLowerCase();
+                const typeF = document.getElementById('filter-type').value;
+                const walletF = document.getElementById('filter-wallet').value;
+
+                const list = getMonthTransactions().filter(t => {
+                    if (typeF !== 'all' && t.type !== typeF) return false;
+                    if (walletF !== 'all' && t.walletId !== walletF) return false;
+                    if (search && !t.desc.toLowerCase().includes(search) && !t.category.toLowerCase().includes(search)) return false;
+                    return true;
+                });
+
+                document.getElementById('tx-count-label').textContent = `${list.length} registro${list.length === 1 ? '' : 's'} en ${MONTH_NAMES[currentMonth]} ${currentYear}`;
+                const tbody = document.getElementById('tx-table-body');
+
+                if (list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-400">No hay movimientos registrados para este filtro. Usa el formulario de la izquierda para adicionar uno.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = list.map(t => {
+                    const isIng = t.type === 'ingreso';
+                    const badgeClass = isIng ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700';
+                    const amtClass = isIng ? 'text-emerald-600' : 'text-rose-600';
+                    const sign = isIng ? '+' : '−';
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(t.date)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${badgeClass}">${isIng ? 'Ingreso' : 'Gasto'}</span>
+                            </td>
+                            <td class="px-4 py-3 text-xs sm:text-sm font-medium text-slate-800">${escapeHtml(t.desc)}</td>
+                            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(t.category)}</td>
+                            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(getWalletName(t.walletId))}</td>
+                            <td class="px-4 py-3 text-xs sm:text-sm font-bold text-right whitespace-nowrap ${amtClass}">${sign} ${formatCOP(t.amount)}</td>
+                            <td class="px-4 py-3 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button type="button" data-edit-tx="${t.id}" class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition">Editar</button>
+                                    <button type="button" data-del-tx="${t.id}" class="px-2.5 py-1 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Renderizar módulo de Bolsillos y Tarjetas
+            function renderWallets() {
+                const liquid = state.wallets.filter(w => w.type !== 'credito');
+                const credit = state.wallets.filter(w => w.type === 'credito');
+
+                document.getElementById('badge-liquid-count').textContent = liquid.length;
+                document.getElementById('badge-credit-count').textContent = credit.length;
+
+                const typeLabels = {
+                    banco: 'Banco',
+                    billetera: 'Billetera Electrónica',
+                    efectivo: 'Efectivo',
+                    credito: 'Tarjeta de Crédito'
+                };
+
+                const liquidContainer = document.getElementById('liquid-wallets-list');
+                if (liquid.length === 0) {
+                    liquidContainer.innerHTML = `<p class="text-xs text-slate-400 col-span-2 py-4 text-center">No tienes bancos, billeteras ni efectivo registrados.</p>`;
+                } else {
+                    liquidContainer.innerHTML = liquid.map(w => {
+                        const m = getWalletMetrics(w);
+                        const balClass = m.balance >= 0 ? 'text-emerald-600' : 'text-rose-600';
+                        return `
+                            <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">${typeLabels[w.type] || w.type}</span>
+                                        <h4 class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(w.name)}</h4>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" data-edit-w="${w.id}" class="px-2 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition">Editar</button>
+                                        <button type="button" data-del-w="${w.id}" class="px-2 py-1 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition">Eliminar</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] text-slate-500">Saldo actual</p>
+                                    <p class="text-lg font-extrabold ${balClass}">${formatCOP(m.balance)}</p>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                const creditContainer = document.getElementById('credit-wallets-list');
+                if (credit.length === 0) {
+                    creditContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No tienes tarjetas de crédito registradas.</p>`;
+                } else {
+                    creditContainer.innerHTML = credit.map(w => {
+                        const m = getWalletMetrics(w);
+                        const barColor = m.usedPct >= 80 ? 'bg-rose-500' : (m.usedPct >= 50 ? 'bg-amber-500' : 'bg-emerald-500');
+                        return `
+                            <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Tarjeta de Crédito</span>
+                                        <h4 class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(w.name)}</h4>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" data-edit-w="${w.id}" class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition">Editar</button>
+                                        <button type="button" data-del-w="${w.id}" class="px-2.5 py-1 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition">Eliminar</button>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-xs">
+                                    <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                                        <span class="block text-[10px] text-slate-400 font-semibold">Cupo Total</span>
+                                        <span class="font-bold text-slate-800">${formatCOP(m.limit)}</span>
+                                    </div>
+                                    <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                                        <span class="block text-[10px] text-slate-400 font-semibold">Usado / Deuda</span>
+                                        <span class="font-bold text-rose-600">${formatCOP(m.debt)}</span>
+                                    </div>
+                                    <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                                        <span class="block text-[10px] text-slate-400 font-semibold">Disponible</span>
+                                        <span class="font-bold text-emerald-600">${formatCOP(m.available)}</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                                        <span>Uso del cupo</span>
+                                        <span>${m.usedPct}% usado</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="h-full ${barColor} rounded-full transition-all" style="width: ${m.usedPct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Renderizar Préstamos y Obligaciones
+            function renderLoans() {
+                const statusFilter = document.getElementById('filter-loan-status').value;
+                const container = document.getElementById('loans-list');
+                const list = state.loans.filter(l => statusFilter === 'all' || l.status === statusFilter);
+
+                if (list.length === 0) {
+                    container.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">No hay préstamos u obligaciones registrados para este filtro.</p>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(l => {
+                    const orig = Number(l.originalAmount) || 0;
+                    const bal = Math.max(0, Number(l.balance) || 0);
+                    const paid = Math.max(0, orig - bal);
+                    const pct = orig > 0 ? Math.min(100, Math.round((paid / orig) * 100)) : 0;
+                    const isPaid = l.status === 'Pagado' || bal === 0;
+                    const statusBadge = isPaid
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200';
+                    const barColor = isPaid ? 'bg-emerald-500' : 'bg-rose-500';
+
+                    return `
+                        <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/40 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">${escapeHtml(l.type)}</span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadge}">${isPaid ? 'Pagado' : 'Activo'}</span>
+                                        ${l.rate ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700">Tasa: ${escapeHtml(l.rate)}</span>` : ''}
+                                    </div>
+                                    <h4 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(l.name)}</h4>
+                                    <p class="text-xs text-slate-500">${escapeHtml(l.entity)} &bull; Día de pago: <strong>${l.dueDay || 15}</strong> de cada mes &bull; Cuotas: <strong>${l.paidInstallments || 0} / ${l.termMonths || 0}</strong></p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${!isPaid ? `<button type="button" data-pay-loan="${l.id}" class="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">Registrar Abono</button>` : ''}
+                                    <button type="button" data-edit-loan="${l.id}" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition">Editar</button>
+                                    <button type="button" data-del-loan="${l.id}" class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition">Eliminar</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                                <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                                    <span class="block text-[10px] text-slate-400 font-semibold">Monto Original</span>
+                                    <span class="font-bold text-slate-800">${formatCOP(orig)}</span>
+                                </div>
+                                <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                                    <span class="block text-[10px] text-slate-400 font-semibold">Saldo Pendiente</span>
+                                    <span class="font-bold text-rose-600">${formatCOP(bal)}</span>
+                                </div>
+                                <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                                    <span class="block text-[10px] text-slate-400 font-semibold">Cuota Mensual</span>
+                                    <span class="font-bold text-amber-600">${formatCOP(l.monthlyPayment)}</span>
+                                </div>
+                                <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                                    <span class="block text-[10px] text-slate-400 font-semibold">Abonado</span>
+                                    <span class="font-bold text-emerald-600">${formatCOP(paid)}</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                                    <span>Progreso de pago</span>
+                                    <span>${pct}% pagado</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full ${barColor} rounded-full transition-all" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Renderizar categorías
+            function renderCategories() {
+                ['ingreso', 'gasto'].forEach(type => {
+                    const ul = document.getElementById('list-cat-' + type);
+                    const list = state.categories[type] || [];
+                    if (list.length === 0) {
+                        ul.innerHTML = `<li class="text-xs text-slate-400 py-2">Sin categorías registradas.</li>`;
+                        return;
+                    }
+                    ul.innerHTML = list.map((cat, idx) => `
+                        <li class="flex items-center justify-between px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <span class="font-medium text-slate-800">${escapeHtml(cat)}</span>
+                            <button type="button" data-del-cat-type="${type}" data-del-cat-idx="${idx}" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition">Eliminar</button>
+                        </li>
+                    `).join('');
+                });
+            }
+
+            function renderAll() {
+                renderTxFormSelects();
+                renderDashboard();
+                renderTransactionsTable();
+                renderWallets();
+                renderLoans();
+                renderCategories();
+            }
+
+            // Resetear formulario de movimientos
+            function resetTxForm() {
+                document.getElementById('tx-edit-id').value = '';
+                document.getElementById('tx-form').reset();
+                const mStr = String(currentMonth + 1).padStart(2, '0');
+                document.getElementById('tx-date').value = `${currentYear}-${mStr}-15`;
+                document.getElementById('tx-form-title').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Adicionar Ingreso o Gasto';
+                document.getElementById('tx-submit-label').textContent = 'Guardar Movimiento';
+                document.getElementById('tx-cancel-edit').classList.add('hidden');
+                renderTxFormSelects();
+            }
+
+            // Resetear formulario de bolsillos
+            function resetWalletForm() {
+                document.getElementById('wallet-edit-id').value = '';
+                document.getElementById('wallet-form').reset();
+                document.getElementById('wallet-liquid-fields').classList.remove('hidden');
+                document.getElementById('wallet-credit-fields').classList.add('hidden');
+                document.getElementById('wallet-form-title').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Adicionar Bolsillo / Tarjeta';
+                document.getElementById('wallet-cancel-edit').classList.add('hidden');
+            }
+
+            function resetLoanForm() {
+                document.getElementById('loan-edit-id').value = '';
+                document.getElementById('loan-form').reset();
+                document.getElementById('loan-term').value = 36;
+                document.getElementById('loan-paid-installments').value = 0;
+                document.getElementById('loan-due-day').value = 15;
+                document.getElementById('loan-form-title').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> + Agregar Préstamo / Obligación';
+                document.getElementById('loan-cancel-edit').classList.add('hidden');
+            }
+
+            function openLoanPayModal(loanId) {
+                const loan = state.loans.find(l => l.id === loanId);
+                if (!loan) return;
+                document.getElementById('loan-pay-id').value = loan.id;
+                document.getElementById('loan-pay-subtitle').textContent = `${loan.name} (${loan.entity}) — Saldo pendiente: ${formatCOP(loan.balance)}`;
+                document.getElementById('loan-pay-amount').value = Math.min(loan.monthlyPayment || loan.balance, loan.balance);
+                const mStr = String(currentMonth + 1).padStart(2, '0');
+                const dStr = String(Math.min(loan.dueDay || 15, 28)).padStart(2, '0');
+                document.getElementById('loan-pay-date').value = `${currentYear}-${mStr}-${dStr}`;
+                const walletSel = document.getElementById('loan-pay-wallet');
+                walletSel.innerHTML = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)}${w.type === 'credito' ? ' [TC]' : ''}</option>`).join('');
+                document.getElementById('loan-pay-create-tx').checked = true;
+                document.getElementById('loan-pay-modal').classList.remove('hidden');
+            }
+
+            function closeLoanPayModal() {
+                document.getElementById('loan-pay-modal').classList.add('hidden');
+            }
+
+            // Exportación CSV / TSV / JSON
+            function buildDelimitedRows(rows, sep) {
+                const header = ['Fecha', 'Tipo', 'Descripción', 'Categoría', 'Bolsillo / Medio', 'Monto (COP)'];
+                const lines = [header.join(sep)];
+                for (const t of rows) {
+                    const vals = [
+                        t.date,
+                        t.type === 'ingreso' ? 'Ingreso' : 'Gasto',
+                        String(t.desc).replace(/["\n\r]/g, ' '),
+                        String(t.category).replace(/["\n\r]/g, ' '),
+                        String(getWalletName(t.walletId)).replace(/["\n\r]/g, ' '),
+                        Number(t.amount) || 0
+                    ];
+                    if (sep === ',') {
+                        lines.push(vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+                    } else {
+                        lines.push(vals.join('\t'));
+                    }
+                }
+                return lines.join('\n');
+            }
+
+            function downloadFile(filename, content, mimeType) {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // EVENTOS INICIALES
+            function bindEvents() {
+                // Pestañas
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // Botón destacado de encabezado
+                document.getElementById('btn-quick-add').addEventListener('click', () => {
+                    switchTab('resumen');
+                    resetTxForm();
+                    const card = document.getElementById('tx-form-card');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    document.getElementById('tx-amount').focus();
+                });
+
+                // Selectores Mes y Año
+                document.getElementById('select-month').addEventListener('change', e => {
+                    currentMonth = parseInt(e.target.value, 10);
+                    renderAll();
+                });
+                document.getElementById('select-year').addEventListener('change', e => {
+                    currentYear = parseInt(e.target.value, 10);
+                    renderAll();
+                });
+
+                // Cambio de tipo en formulario de movimiento
+                document.getElementById('tx-type').addEventListener('change', renderTxFormSelects);
+
+                // Guardar / Editar movimiento
+                document.getElementById('tx-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const editId = document.getElementById('tx-edit-id').value;
+                    const payload = {
+                        id: editId || uid('t'),
+                        type: document.getElementById('tx-type').value,
+                        date: document.getElementById('tx-date').value,
+                        amount: Number(document.getElementById('tx-amount').value) || 0,
+                        desc: document.getElementById('tx-desc').value.trim(),
+                        category: document.getElementById('tx-account').value,
+                        walletId: document.getElementById('tx-wallet').value
+                    };
+                    if (payload.amount <= 0) {
+                        showToast('El monto debe ser mayor a 0.');
+                        return;
+                    }
+                    if (editId) {
+                        const idx = state.transactions.findIndex(t => t.id === editId);
+                        if (idx !== -1) state.transactions[idx] = payload;
+                        showToast('Movimiento actualizado y saldos recalculados.');
+                    } else {
+                        state.transactions.push(payload);
+                        showToast('Movimiento agregado y saldo actualizado.');
+                    }
+                    saveState();
+                    resetTxForm();
+                    renderAll();
+                });
+
+                document.getElementById('tx-cancel-edit').addEventListener('click', resetTxForm);
+
+                // Filtros de tabla
+                ['filter-search', 'filter-type', 'filter-wallet'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', renderTransactionsTable);
+                    document.getElementById(id).addEventListener('change', renderTransactionsTable);
+                });
+
+                // Acciones Editar / Eliminar en tabla de movimientos
+                document.getElementById('tx-table-body').addEventListener('click', e => {
+                    const editBtn = e.target.closest('[data-edit-tx]');
+                    const delBtn = e.target.closest('[data-del-tx]');
+                    if (editBtn) {
+                        const tx = state.transactions.find(t => t.id === editBtn.dataset.editTx);
+                        if (!tx) return;
+                        document.getElementById('tx-edit-id').value = tx.id;
+                        document.getElementById('tx-type').value = tx.type;
+                        renderTxFormSelects();
+                        document.getElementById('tx-date').value = tx.date;
+                        document.getElementById('tx-amount').value = tx.amount;
+                        document.getElementById('tx-desc').value = tx.desc;
+                        document.getElementById('tx-account').value = tx.category;
+                        document.getElementById('tx-wallet').value = tx.walletId;
+                        document.getElementById('tx-form-title').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Editar Movimiento';
+                        document.getElementById('tx-submit-label').textContent = 'Actualizar Movimiento';
+                        document.getElementById('tx-cancel-edit').classList.remove('hidden');
+                        document.getElementById('tx-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    if (delBtn) {
+                        const id = delBtn.dataset.delTx;
+                        openConfirm(
+                            'Eliminar movimiento',
+                            '¿Seguro que deseas borrar este movimiento? El saldo del bolsillo o cupo de la tarjeta se revertirá automáticamente.',
+                            () => {
+                                state.transactions = state.transactions.filter(t => t.id !== id);
+                                saveState();
+                                renderAll();
+                                showToast('Movimiento eliminado y saldo revertido.');
+                            }
+                        );
+                    }
+                });
+
+                // Cambio de tipo en formulario de bolsillo
+                document.getElementById('wallet-type').addEventListener('change', e => {
+                    const isCredit = e.target.value === 'credito';
+                    document.getElementById('wallet-liquid-fields').classList.toggle('hidden', isCredit);
+                    document.getElementById('wallet-credit-fields').classList.toggle('hidden', !isCredit);
+                });
+
+                // Guardar / Editar bolsillo
+                document.getElementById('wallet-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const editId = document.getElementById('wallet-edit-id').value;
+                    const type = document.getElementById('wallet-type').value;
+                    const payload = {
+                        id: editId || uid('w'),
+                        type,
+                        name: document.getElementById('wallet-name').value.trim(),
+                        initialBalance: type === 'credito' ? 0 : (Number(document.getElementById('wallet-initial-balance').value) || 0),
+                        limit: type === 'credito' ? (Number(document.getElementById('wallet-limit').value) || 0) : 0,
+                        initialDebt: type === 'credito' ? (Number(document.getElementById('wallet-initial-debt').value) || 0) : 0
+                    };
+                    if (editId) {
+                        const idx = state.wallets.findIndex(w => w.id === editId);
+                        if (idx !== -1) state.wallets[idx] = payload;
+                        showToast('Bolsillo / tarjeta actualizado.');
+                    } else {
+                        state.wallets.push(payload);
+                        showToast('Bolsillo / tarjeta agregado.');
+                    }
+                    saveState();
+                    resetWalletForm();
+                    renderAll();
+                });
+
+                document.getElementById('wallet-cancel-edit').addEventListener('click', resetWalletForm);
+
+                // Acciones Editar / Eliminar en bolsillos
+                document.getElementById('tab-bolsillos').addEventListener('click', e => {
+                    const editBtn = e.target.closest('[data-edit-w]');
+                    const delBtn = e.target.closest('[data-del-w]');
+                    if (editBtn) {
+                        const w = state.wallets.find(item => item.id === editBtn.dataset.editW);
+                        if (!w) return;
+                        document.getElementById('wallet-edit-id').value = w.id;
+                        document.getElementById('wallet-type').value = w.type;
+                        const isCredit = w.type === 'credito';
+                        document.getElementById('wallet-liquid-fields').classList.toggle('hidden', isCredit);
+                        document.getElementById('wallet-credit-fields').classList.toggle('hidden', !isCredit);
+                        document.getElementById('wallet-name').value = w.name;
+                        document.getElementById('wallet-initial-balance').value = w.initialBalance || 0;
+                        document.getElementById('wallet-limit').value = w.limit || 0;
+                        document.getElementById('wallet-initial-debt').value = w.initialDebt || 0;
+                        document.getElementById('wallet-form-title').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Editar Bolsillo / Tarjeta';
+                        document.getElementById('wallet-cancel-edit').classList.remove('hidden');
+                    }
+                    if (delBtn) {
+                        if (state.wallets.length <= 1) {
+                            showToast('Debes conservar al menos un bolsillo o medio de pago.');
+                            return;
+                        }
+                        const id = delBtn.dataset.delW;
+                        openConfirm(
+                            'Eliminar bolsillo / tarjeta',
+                            '¿Deseas eliminar este bolsillo o tarjeta?',
+                            () => {
+                                state.wallets = state.wallets.filter(w => w.id !== id);
+                                saveState();
+                                renderAll();
+                                showToast('Bolsillo / tarjeta eliminado.');
+                            }
+                        );
+                    }
+                });
+
+                // Filtro de estado en préstamos
+                document.getElementById('filter-loan-status').addEventListener('change', renderLoans);
+
+                // Guardar / Editar préstamo
+                document.getElementById('loan-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const editId = document.getElementById('loan-edit-id').value;
+                    const balance = Math.max(0, Number(document.getElementById('loan-balance').value) || 0);
+                    const statusVal = balance === 0 ? 'Pagado' : document.getElementById('loan-status').value;
+                    const payload = {
+                        id: editId || uid('l'),
+                        name: document.getElementById('loan-name').value.trim(),
+                        entity: document.getElementById('loan-entity').value.trim(),
+                        type: document.getElementById('loan-type').value,
+                        originalAmount: Math.max(1, Number(document.getElementById('loan-original').value) || 0),
+                        balance,
+                        rate: document.getElementById('loan-rate').value.trim(),
+                        monthlyPayment: Math.max(0, Number(document.getElementById('loan-monthly').value) || 0),
+                        termMonths: Math.max(1, Number(document.getElementById('loan-term').value) || 1),
+                        paidInstallments: Math.max(0, Number(document.getElementById('loan-paid-installments').value) || 0),
+                        dueDay: Math.min(31, Math.max(1, Number(document.getElementById('loan-due-day').value) || 15)),
+                        status: statusVal
+                    };
+                    if (editId) {
+                        const idx = state.loans.findIndex(l => l.id === editId);
+                        if (idx !== -1) state.loans[idx] = payload;
+                        showToast('Préstamo / obligación actualizado.');
+                    } else {
+                        state.loans.push(payload);
+                        showToast('Préstamo / obligación agregado.');
+                    }
+                    saveState();
+                    resetLoanForm();
+                    renderAll();
+                });
+
+                document.getElementById('loan-cancel-edit').addEventListener('click', resetLoanForm);
+
+                // Acciones Registrar Abono / Editar / Eliminar en Préstamos
+                document.getElementById('tab-prestamos').addEventListener('click', e => {
+                    const payBtn = e.target.closest('[data-pay-loan]');
+                    const editBtn = e.target.closest('[data-edit-loan]');
+                    const delBtn = e.target.closest('[data-del-loan]');
+
+                    if (payBtn) {
+                        openLoanPayModal(payBtn.dataset.payLoan);
+                    }
+                    if (editBtn) {
+                        const l = state.loans.find(item => item.id === editBtn.dataset.editLoan);
+                        if (!l) return;
+                        document.getElementById('loan-edit-id').value = l.id;
+                        document.getElementById('loan-name').value = l.name;
+                        document.getElementById('loan-entity').value = l.entity;
+                        document.getElementById('loan-type').value = l.type;
+                        document.getElementById('loan-original').value = l.originalAmount;
+                        document.getElementById('loan-balance').value = l.balance;
+                        document.getElementById('loan-rate').value = l.rate || '';
+                        document.getElementById('loan-monthly').value = l.monthlyPayment;
+                        document.getElementById('loan-term').value = l.termMonths;
+                        document.getElementById('loan-paid-installments').value = l.paidInstallments;
+                        document.getElementById('loan-due-day').value = l.dueDay;
+                        document.getElementById('loan-status').value = l.status;
+                        document.getElementById('loan-form-title').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Editar Préstamo / Obligación';
+                        document.getElementById('loan-cancel-edit').classList.remove('hidden');
+                        document.getElementById('loan-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    if (delBtn) {
+                        const id = delBtn.dataset.delLoan;
+                        openConfirm(
+                            'Eliminar préstamo / obligación',
+                            '¿Deseas eliminar este préstamo u obligación de tu lista?',
+                            () => {
+                                state.loans = state.loans.filter(l => l.id !== id);
+                                saveState();
+                                renderAll();
+                                showToast('Préstamo / obligación eliminado.');
+                            }
+                        );
+                    }
+                });
+
+                // Modal de Abono / Pago
+                document.getElementById('loan-pay-close').addEventListener('click', closeLoanPayModal);
+                document.getElementById('loan-pay-cancel').addEventListener('click', closeLoanPayModal);
+                document.getElementById('loan-pay-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const loanId = document.getElementById('loan-pay-id').value;
+                    const loan = state.loans.find(l => l.id === loanId);
+                    if (!loan) return;
+                    const amount = Math.max(0, Number(document.getElementById('loan-pay-amount').value) || 0);
+                    const date = document.getElementById('loan-pay-date').value;
+                    const walletId = document.getElementById('loan-pay-wallet').value;
+                    const createTx = document.getElementById('loan-pay-create-tx').checked;
+
+                    if (amount <= 0) {
+                        showToast('El monto del abono debe ser mayor a 0.');
+                        return;
+                    }
+
+                    loan.balance = Math.max(0, (Number(loan.balance) || 0) - amount);
+                    loan.paidInstallments = (Number(loan.paidInstallments) || 0) + 1;
+                    if (loan.balance === 0) {
+                        loan.status = 'Pagado';
+                    }
+
+                    if (createTx) {
+                        if (!state.categories.gasto.includes(LOAN_EXPENSE_CATEGORY)) {
+                            state.categories.gasto.push(LOAN_EXPENSE_CATEGORY);
+                        }
+                        state.transactions.push({
+                            id: uid('t'),
+                            date,
+                            type: 'gasto',
+                            amount,
+                            desc: `Abono préstamo: ${loan.name} (${loan.entity})`,
+                            category: LOAN_EXPENSE_CATEGORY,
+                            walletId
+                        });
+                    }
+
+                    saveState();
+                    closeLoanPayModal();
+                    renderAll();
+                    showToast(createTx ? 'Abono registrado y descontado del bolsillo.' : 'Abono registrado en el préstamo.');
+                });
+
+                // Agregar categorías
+                document.getElementById('form-add-ingreso').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const input = document.getElementById('input-add-ingreso');
+                    const val = input.value.trim();
+                    if (val && !state.categories.ingreso.includes(val)) {
+                        state.categories.ingreso.push(val);
+                        saveState();
+                        renderAll();
+                        showToast('Categoría de ingreso agregada.');
+                    }
+                    input.value = '';
+                });
+
+                document.getElementById('form-add-gasto').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const input = document.getElementById('input-add-gasto');
+                    const val = input.value.trim();
+                    if (val && !state.categories.gasto.includes(val)) {
+                        state.categories.gasto.push(val);
+                        saveState();
+                        renderAll();
+                        showToast('Categoría de gasto agregada.');
+                    }
+                    input.value = '';
+                });
+
+                // Eliminar categorías
+                document.getElementById('tab-categorias').addEventListener('click', e => {
+                    const btn = e.target.closest('[data-del-cat-type]');
+                    if (!btn) return;
+                    const type = btn.dataset.delCatType;
+                    const idx = parseInt(btn.dataset.delCatIdx, 10);
+                    if (state.categories[type].length <= 1) {
+                        showToast('Debes conservar al menos una categoría.');
+                        return;
+                    }
+                    state.categories[type].splice(idx, 1);
+                    saveState();
+                    renderAll();
+                    showToast('Categoría eliminada.');
+                });
+
+                // Exportaciones
+                document.getElementById('btn-csv-month').addEventListener('click', () => {
+                    const rows = getMonthTransactions();
+                    const csv = '\uFEFF' + buildDelimitedRows(rows, ',');
+                    downloadFile(`Finanzas_${MONTH_NAMES[currentMonth]}_${currentYear}.csv`, csv, 'text/csv;charset=utf-8;');
+                    showToast('CSV mensual descargado.');
+                });
+
+                document.getElementById('btn-csv-year').addEventListener('click', () => {
+                    const rows = state.transactions
+                        .filter(t => t.date.startsWith(currentYear + '-'))
+                        .sort((a, b) => a.date.localeCompare(b.date));
+                    const csv = '\uFEFF' + buildDelimitedRows(rows, ',');
+                    downloadFile(`Finanzas_Anual_${currentYear}.csv`, csv, 'text/csv;charset=utf-8;');
+                    showToast('CSV anual descargado.');
+                });
+
+                document.getElementById('btn-csv-loans').addEventListener('click', () => {
+                    const header = ['Nombre', 'Entidad', 'Tipo', 'Monto Original (COP)', 'Saldo Pendiente (COP)', 'Tasa', 'Cuota Mensual (COP)', 'Plazo (Meses)', 'Cuotas Pagadas', 'Día de Pago', 'Estado'];
+                    const lines = [header.map(v => `"${v}"`).join(',')];
+                    for (const l of state.loans) {
+                        const vals = [
+                            String(l.name).replace(/["\n\r]/g, ' '),
+                            String(l.entity).replace(/["\n\r]/g, ' '),
+                            l.type,
+                            Number(l.originalAmount) || 0,
+                            Number(l.balance) || 0,
+                            String(l.rate || '').replace(/["\n\r]/g, ' '),
+                            Number(l.monthlyPayment) || 0,
+                            Number(l.termMonths) || 0,
+                            Number(l.paidInstallments) || 0,
+                            Number(l.dueDay) || 15,
+                            l.status
+                        ];
+                        lines.push(vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+                    }
+                    const csv = '\uFEFF' + lines.join('\n');
+                    downloadFile(`Prestamos_y_Obligaciones_${currentYear}.csv`, csv, 'text/csv;charset=utf-8;');
+                    showToast('CSV de préstamos descargado.');
+                });
+
+                document.getElementById('btn-copy-tsv').addEventListener('click', () => {
+                    const rows = getMonthTransactions();
+                    const tsv = buildDelimitedRows(rows, '\t');
+                    const ta = document.createElement('textarea');
+                    ta.value = tsv;
+                    ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('TSV copiado. Pégalo directamente en Google Sheets.');
+                    } catch (err) {
+                        showToast('No se pudo copiar al portapapeles.');
+                    }
+                    document.body.removeChild(ta);
+                });
+
+                document.getElementById('btn-export-json').addEventListener('click', () => {
+                    downloadFile(`Respaldo_Finanzas_${currentYear}.json`, JSON.stringify(state, null, 2), 'application/json');
+                    showToast('Respaldo JSON descargado.');
+                });
+
+                document.getElementById('input-import-json').addEventListener('change', e => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        try {
+                            const imported = JSON.parse(ev.target.result);
+                            if (imported.categories && imported.wallets && imported.transactions) {
+                                if (!Array.isArray(imported.loans)) imported.loans = [];
+                                state = imported;
+                                saveState();
+                                renderAll();
+                                showToast('Respaldo JSON importado correctamente.');
+                            } else {
+                                showToast('El archivo JSON no tiene el formato válido.');
+                            }
+                        } catch (err) {
+                            showToast('Error al leer el archivo JSON.');
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = '';
+                });
+
+                // Restaurar ejemplo
+                document.getElementById('btn-reset-demo').addEventListener('click', () => {
+                    openConfirm(
+                        'Restaurar datos de ejemplo',
+                        'Esto reemplazará tus datos actuales con los datos de ejemplo de Diciembre 2026.',
+                        () => {
+                            state = getDefaultState();
+                            saveState();
+                            renderAll();
+                            showToast('Datos de ejemplo restaurados.');
+                        }
+                    );
+                });
+
+                // Modal de confirmación
+                document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+                document.getElementById('confirm-ok').addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                    closeConfirm();
+                });
+            }
+
+            // Inicializar
+            bindEvents();
+            document.getElementById('tx-date').value = '2026-12-31';
+            renderAll();
+            startRealtimeSync();
+
+            // Registrar Service Worker para habilitar instalación PWA en Android
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch(err => {
+                        console.log('Service Worker no registrado:', err);
+                    });
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
